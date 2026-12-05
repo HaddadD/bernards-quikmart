@@ -269,6 +269,27 @@
   }
   .fb-card iframe { display: block; width: 340px; max-width: 100%; border: 0; }
 
+  /* Post cards written by scripts/update_facebook_posts.py */
+  .fb-native { display: flex; flex-direction: column; align-self: stretch; }
+  .fb-media img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: var(--surface-2); }
+  .fb-body { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 14px 16px 16px; }
+  .fb-body header { display: flex; align-items: center; gap: 10px; }
+  .fb-avatar {
+    width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: var(--radius);
+    background: var(--accent); color: #0f4c81; box-shadow: inset 0 0 0 2px #0f4c81;
+    font-family: var(--font-title); font-style: italic; font-weight: 900; font-size: 19px;
+  }
+  .fb-body header b { display: block; font-size: 15px; line-height: 1.2; }
+  .fb-body time { font-size: 13px; color: var(--ink-soft); }
+  .fb-mark { width: 20px; height: 20px; margin-left: auto; color: #1877f2; flex: none; }
+  .fb-body p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink); }
+  .fb-body footer {
+    margin-top: auto; display: flex; justify-content: space-between; gap: 10px; align-items: center;
+    padding: 10px 0 0; background: none; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-soft);
+  }
+  .fb-body footer a { color: #1877f2; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .fb-body footer a:hover { text-decoration: underline; }
+
   /* Phones only: tighter store cards, swipeable rows for Facebook posts and reviews */
   .swipe-hint { display: none; margin: 0 0 10px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
   @media (max-width: 559px) {
@@ -501,9 +522,9 @@
           Follow on Facebook
         </a>
       </div>
-      <!-- Latest posts: swap these links when new posts go up -->
       <p class="swipe-hint" aria-hidden="true">Swipe for more posts →</p>
       <div class="fb-posts">
+        <!-- FB-POSTS:START (filled in daily by scripts/update_facebook_posts.py; edits here get overwritten) -->
         <div class="fb-card">
           <iframe title="Facebook post: NeeDohs, advent calendars and Minecraft are in. Limited supply!" src="https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Fphoto%2F%3Ffbid%3D122238430640289945&amp;show_text=true&amp;width=340" data-mobile-height="279" width="340" height="302" loading="lazy" scrolling="no" allow="encrypted-media; clipboard-write; picture-in-picture"></iframe>
         </div>
@@ -513,6 +534,7 @@
         <div class="fb-card">
           <iframe title="Facebook post: And more!" src="https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Fphoto%2F%3Ffbid%3D122235829676289945&amp;show_text=true&amp;width=340" data-mobile-height="590" width="340" height="590" loading="lazy" scrolling="no" allow="encrypted-media; clipboard-write; picture-in-picture"></iframe>
         </div>
+        <!-- FB-POSTS:END -->
       </div>
     </div>
   </section>

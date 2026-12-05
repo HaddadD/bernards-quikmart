@@ -1,0 +1,43 @@
+name: Refresh Facebook posts
+
+on:
+  schedule:
+    - cron: "0 10 * * *" # daily, 6 a.m. Atlantic (7 a.m. in summer)
+  workflow_dispatch: # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: facebook-posts
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    env:
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+    steps:
+      - name: Skip until the Facebook token is added
+        if: env.FB_PAGE_TOKEN == ''
+        run: echo "::notice::FB_PAGE_TOKEN secret is not set yet, so nothing was refreshed."
+
+      - uses: actions/checkout@v4
+        if: env.FB_PAGE_TOKEN != ''
+
+      - name: Pull the latest posts
+        if: env.FB_PAGE_TOKEN != ''
+        run: python3 scripts/update_facebook_posts.py
+
+      - name: Publish if anything changed
+        if: env.FB_PAGE_TOKEN != ''
+        run: |
+          git add -A index.html images/fb
+          if git diff --cached --quiet; then
+            echo "No new posts today."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh latest Facebook posts"
+          git push
