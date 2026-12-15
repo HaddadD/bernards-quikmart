@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=overlays-content">
 <meta name="color-scheme" content="light only">
+<!-- Google Analytics (only sends data from the live site, not local previews) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-NKJWLZS0WR');
+  if (/(^|\.)bernardspei\.ca$/.test(location.hostname)) {
+    const ga = document.createElement('script');
+    ga.async = true;
+    ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-NKJWLZS0WR';
+    document.head.appendChild(ga);
+  }
+</script>
 <title>Laundromat &amp; Convenience Store in Summerside, PEI | Bernard's Quik Mart</title>
 <meta name="description" content="Coin laundromat and convenience store at 126 Bayview Dr, Summerside, PEI. 10 washers, 10 dryers, groceries, lottery, gift cards and more. Open 7 days a week.">
 <link rel="canonical" href="https://bernardspei.ca/">
@@ -746,7 +759,9 @@
       <p>Sat 7 a.m. – 9 p.m.</p>
       <p>Sun 8 a.m. – 9 p.m.</p>
     </div>
-    <div class="fine">© <span id="yr">2026</span> Bernard's Quik Mart &amp; Laundromat · Summerside, Prince Edward Island</div>
+    <div class="fine">© <span id="yr">2026</span> Bernard's Quik Mart &amp; Laundromat · Summerside, Prince Edward Island
+      <p>Privacy: this site uses Google Analytics, which sets cookies, to see how visitors use it. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses this data</a></p>
+    </div>
   </div>
 </footer>
 
@@ -811,6 +826,16 @@
     const li = document.querySelector(`#hours li[data-day="${day}"]`);
     if (li) li.classList.add("today");
   } catch (e) { /* keep default label */ }
+  // Analytics: count taps on Call and Directions links
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href]");
+    if (!a) return;
+    const event = a.href.startsWith("tel:") ? "call_click" : a.href.includes("google.com/maps/dir/") ? "directions_click" : "";
+    if (!event) return;
+    const place = a.closest(".callbar, header.nav, .hero, section[id], footer");
+    gtag("event", event, { link_location: place ? place.id || place.classList[0] || place.tagName.toLowerCase() : "other" });
+  });
+
   // Contact form: posts to FormSubmit, which emails the message to the store
   const FORM_ENDPOINT = "https://formsubmit.co/ajax/danhaddad33@gmail.com"; // swap the email for FormSubmit's random alias once activated
   const form = document.getElementById("msg-form");
@@ -841,6 +866,7 @@
         body: JSON.stringify({ ...data, _subject: "New message from the Bernard's website", _template: "table", _captcha: "false" })
       });
       if (!res.ok) throw new Error(res.status);
+      gtag("event", "generate_lead", { method: "contact_form" });
       form.reset();
       statusEl.classList.add("ok");
       statusEl.textContent = "Thanks! Your message is on its way. We'll reply by email.";
