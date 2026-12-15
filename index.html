@@ -826,15 +826,36 @@
     const li = document.querySelector(`#hours li[data-day="${day}"]`);
     if (li) li.classList.add("today");
   } catch (e) { /* keep default label */ }
-  // Analytics: count taps on Call and Directions links
+  // Analytics: record exactly which button or link was pressed, e.g. "Top section: Get directions"
+  const PLACES = { nav: "Header", hero: "Top section", facebook: "Facebook section", photos: "Photos section", visit: "Visit section", reviews: "Reviews section", contact: "Contact section", callbar: "Phone bottom bar", lightbox: "Photo viewer" };
   document.addEventListener("click", e => {
-    const a = e.target.closest("a[href]");
-    if (!a) return;
-    const event = a.href.startsWith("tel:") ? "call_click" : a.href.includes("google.com/maps/dir/") ? "directions_click" : "";
-    if (!event) return;
-    const place = a.closest(".callbar, header.nav, .hero, section[id], footer");
-    gtag("event", event, { link_location: place ? place.id || place.classList[0] || place.tagName.toLowerCase() : "other" });
+    const el = e.target.closest("a[href], button");
+    if (!el) return;
+    const box = el.closest(".callbar, header.nav, .hero, section[id], body > footer, #lightbox");
+    const place = box ? box.id || box.classList[0] || "footer" : "other";
+    const label = el.classList.contains("logo") ? "Logo" : el.classList.contains("fb-media") ? "Facebook post photo"
+      : el.getAttribute("aria-label") || el.textContent.trim().replace(/\s+/g, " ");
+    gtag("event", "button_click", { button_name: `${PLACES[place] || "Footer"}: ${label}`.slice(0, 100) });
+    // Separate events for the actions that matter most (key events / Google Ads)
+    const href = el.href || "";
+    const action = href.startsWith("tel:") ? "call_click" : href.includes("google.com/maps/dir/") ? "directions_click" : "";
+    if (action) gtag("event", action, { link_location: place });
   });
+
+  // Analytics: "full_page_read" fires once per visit, after every section has been on screen for 2+ seconds
+  if ("IntersectionObserver" in window) {
+    const unread = new Set(document.querySelectorAll("main > section"));
+    const timers = new Map();
+    const reading = new IntersectionObserver(entries => entries.forEach(e => {
+      clearTimeout(timers.get(e.target));
+      if (!e.isIntersecting) return;
+      timers.set(e.target, setTimeout(() => {
+        reading.unobserve(e.target);
+        if (unread.delete(e.target) && !unread.size) gtag("event", "full_page_read");
+      }, 2000));
+    }), { rootMargin: "-50% 0px -50% 0px" }); // the section crossing the middle of the screen
+    unread.forEach(s => reading.observe(s));
+  }
 
   // Contact form: posts to FormSubmit, which emails the message to the store
   const FORM_ENDPOINT = "https://formsubmit.co/ajax/danhaddad33@gmail.com"; // swap the email for FormSubmit's random alias once activated
